@@ -90,7 +90,7 @@ Results of running [bench_transport_test.go](https://github.com/mutech/nats-serv
 
 The measurements are operations/second. "tot" is total operations on server, "cli" is operations per client connection.
 
-  PING (with 5 clients now correct)
+  PING
   | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
   |---------|---------|---------|------------|---------|---------|------------|
   | 1       | 0.18M   | 0.66M   | 0.49M      | 182K    | 661K    | 488K       |
