@@ -51,7 +51,7 @@ This is how it looks:
     users: [
       # Rule 1: Deny privileged.> to non-root users not in wheel
       {
-        user: "uid!=0,gid:name!=wheel"
+        user: "uid!=0,pid:gid:name!=wheel"
         permissions: {
           publish:   { deny: ["privileged.>"] }
           subscribe: { deny: ["privileged.>"] }
@@ -60,7 +60,7 @@ This is how it looks:
 
       # Rule 2: Allow apps.myapp.> for myapp group members
       {
-        user: "gid:name=myapp"
+        user: "pid:gid:name=myapp"
         permissions: {
           publish:   { allow: ["apps.myapp.>"] }
           subscribe: { allow: ["apps.myapp.>"] }
