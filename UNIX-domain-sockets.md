@@ -131,6 +131,8 @@ The measurements are operations/second. "tot" is total operations on server, "cl
   | 16      | 2.34M   | 1.62M   | 2.86M      | 164K    | 105K    | 180K       |
   | 24      | 2.56M   | 1.62M   | 2.60M      | 116K    | 72K     | 109K       |
 
+The screenshot below shows the CPU usage during the benchmarks. During TCP benches, network usage showed some activity. Since package sizes in these tests are well below the MTU of ~1.4K, there is little that could impact the benchmarks in terms of configurations. There were no IO related spikes. The benchmarks stress CPU and memory transfer. I would expect different behavior on Apple silicon or server hardware with better IO tuning. If you happen to see differences, please let me know.
+
 <img width="1451" height="348" alt="image" src="https://github.com/user-attachments/assets/d3eeb965-59f2-4486-bbe6-cde4f0d95d50" />
 
 ### Interpretation
