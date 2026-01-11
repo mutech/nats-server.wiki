@@ -82,9 +82,9 @@ The hard criteria are where the client is located:
 ### Performance:
 - UDS is faster then even InProcess connections (in my benches), at least if there is some CPU capacity left. InProcess and TCP scale better under heavy load (though as soon as a server is under such heavy load, you would have to do something about it). A single client flooding the server with messages via UDS is about 30% faster than InProcess and 3-4 times faster than TCP. Between 3-4 clients doing the same, InProcess catches up with UDS. TCP catches up at about 50 concurrent flooding clients. 
 
-# Appendix
+## Appendix
 
-## Benchmark Results
+### Benchmark Results
 
 Results of running [bench_transport_test.go](https://github.com/mutech/nats-server/blob/main/test/bench_transport_test.go) (and letting AI report on them).
 
@@ -135,7 +135,7 @@ The screenshot below shows the CPU usage during the benchmarks. During TCP bench
 
 <img width="860" height="754" alt="image" src="https://github.com/user-attachments/assets/6b09ab5b-46cb-430c-8c15-34d7639b58b0" />
 
-### Interpretation
+#### Interpretation
 
 Running 1 client, I see ~30% CPU usage on my i7/16 cores. 4 clients almost saturate the CPU (this is where InProcess and UDS are about even).
 
@@ -149,7 +149,7 @@ Local TCP is naturally slower, because data has to traverse the network stack. H
 
 Visually, the CPU color coding correlates to where UDS (green), InProc (yellow-orange) and TCP (red) are winning or competitive.
 
-### Disclaimer
+#### Disclaimer
 
 Don't take these benchmarks too serious. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
 
