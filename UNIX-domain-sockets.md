@@ -1,3 +1,5 @@
+(This page is work in progress, I plan to keep working on this when I'm tired of coding, don't judge)
+
 ## What UNIX domain sockets are
 
 UNIX domain sockets (UDS) are files that, when opened, provide a bidirectional IO stream (connection) between the process that created the socket (service) and the connecting process (client). The stream can be used like a TCP connection. Additionally, pipes also provide peer credentials (user, group and process ID on Linux) and allow the connected processes to exchange file descriptors.
