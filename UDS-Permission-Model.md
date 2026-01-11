@@ -68,11 +68,13 @@ Since Linux file permissions only have group/other as distinguishing feature (un
 
 My decision to use rules makes naming a user difficult. Currently, a user name is generated as `uid=%d,gid=%d,pid=%s`, but this information is ephemeral and not really complete. A system user is not necessarily a NATS user (e.g. a service running as root is not clearly identified by root and the pid is only meaningful for some time).
 
+## Future Work
+
 I'm planning to use the "authenticating" rule's pattern to generate an identifier based on the expressions used to match the peer credentials. This would look like "uid=%d,gid=%d,pid:systemd-unit=my-service,pid:gid:name=my-app". This would leave out the value of pid, since it just makes it harder to locate the user. Another approach would be to merge all expressions of matching rules and leave out concrete values for uid/gid/pid and generate `<authenticating-expressions>(<authorizing-expressions>)`. This is the closest one could get to a meaningful identity.
 
 Such a meaningful identity would be required to implement [[Peer authorization]], to provide authorizing clients a stable and more meaningful information than just uid/pid/gid, instead they would see what criteria have been used for the authentication.
 
-## Future Work
+Alternative:
 
 The hackery around authenticating rules and how to identify UDS specific rules is not great. Thinking of changing this to:
 - Rule syntax: `<prefix>:<user-or-role-name>:<expressions>`
@@ -81,6 +83,6 @@ The hackery around authenticating rules and how to identify UDS specific rules i
 
 UDS-USER would have to be a unique match, or the first match would win.
 
-Identity would follow format in Brainstorming section in [[Peer authentication]].
+Identity would follow format in Brainstorming section in [[Peer authorization]].
 
 If other transports/auth-methods require meta data for generating identities, additional entries could be defined, e.g. JWT-OPTIONS:include-jwt-in-id.
