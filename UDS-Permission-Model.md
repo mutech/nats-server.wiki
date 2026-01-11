@@ -21,6 +21,18 @@ Currently, two operators are supported: `=` and `!=`. Queries evaluate to true o
 
 Spaces in patterns are only allowed *after* a comma or *inside* values. This is to avoid having to define a complex syntax and ambiguous semantics leading to vulnerabilities (e.g. allow everything for "uid!=root ").
 
+### Predefined Queries
+
+| Name | Source | Description |
+|------|--------|-------------|
+| uid  | PC.UID | The user ID in Peer Creds |
+| gid  | PC.GID | The group ID in Peer Creds |
+| pid  | PC.PID | The process ID in Peer Creds |
+| uid:name | /etc/passwd | Lookup uid in user DB |
+| gid:name | /etc/group  | Lookup gid in group DB |
+
+Currently, `pid:gid` and `pid:gid:name` query the supplementary groups in `/proc/<pid>/status`. This is a bit clumsy to use.
+
 ### Pub/Sub Permissions
 
 All pub/sub permissions defined in rules matching given peer credentials are merged. This works because DENY permissions are absolute.
