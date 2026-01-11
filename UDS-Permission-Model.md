@@ -33,7 +33,7 @@ Spaces in patterns are only allowed *after* a comma or *inside* values. This is 
 | pid  | PC.PID | The process ID in Peer Creds | equals |
 | uid:name | uid, /etc/passwd | Lookup uid in user DB | equals |
 | gid:name | gid, /etc/group  | Lookup gid in group DB | equals |
-| pid:gid  | pid, /proc/gid/status | Primary and supplementary groups (includes gid) | contains |
+| pid:gid  | pid, /proc/pid/status | Primary and supplementary groups (includes gid) | contains |
 | pid:gid:name | pid:gid, /etc/group | Lookup pid:gids's in group DB | contains |
 
 This can be easily extended to support things like:
