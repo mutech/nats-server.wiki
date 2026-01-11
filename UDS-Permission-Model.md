@@ -28,9 +28,9 @@ Spaces in patterns are only allowed *after* a comma or *inside* values. This is 
 | uid  | PC.UID | The user ID in Peer Creds |
 | gid  | PC.GID | The (primary) group ID in Peer Creds |
 | pid  | PC.PID | The process ID in Peer Creds |
-| uid:name | /etc/passwd | Lookup uid in user DB |
-| gid:name | /etc/group  | Lookup gid in group DB |
-| pid:gid  | /proc/gid/status | Primary and supplementary groups (includes gid) |
+| uid:name | uid, /etc/passwd | Lookup uid in user DB |
+| gid:name | gid, /etc/group  | Lookup gid in group DB |
+| pid:gid  | pid, /proc/gid/status | Primary and supplementary groups (includes gid) |
 | pid:gid:name | pid:gid, /etc/group | Lookup pid:gids's in group DB |
 
 
