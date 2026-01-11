@@ -15,6 +15,53 @@ You would need to build this fork. I'm not making releases until I know if there
 - TODO: document how to build, configure and run NATS with UDS
 - TODO: verify which client APIs support UDS via URLs already (if any), document, ...
 
+### Example Configuration (untested)
+
+```
+# /etc/nats/nats.conf
+
+  uds_path: /var/run/nats/nats.sock
+
+  accounts: {
+    SYS: { users: [] }  # system account
+    APP: { users: [] }  # application account
+  }
+
+  authorization: {
+    users: [
+      # Rule 1: Deny privileged.> to non-root users not in wheel
+      {
+        user: "uid!=0,gid:name!=wheel"
+        permissions: {
+          publish:   { deny: ["privileged.>"] }
+          subscribe: { deny: ["privileged.>"] }
+        }
+      }
+
+      # Rule 2: Allow apps.myapp.> for myapp group members
+      {
+        user: "gid:name=myapp"
+        permissions: {
+          publish:   { allow: ["apps.myapp.>"] }
+          subscribe: { allow: ["apps.myapp.>"] }
+        }
+      }
+
+      # Rule 3: Base connectivity for UID with /etc/passwd entry (pw-lookup not empty)
+      {
+        user: "uid:name!="
+        permissions: {
+          publish:   { allow: ["public.>"] }
+          subscribe: { allow: ["public.>", "_INBOX.>"] }
+        }
+        # explicit setting of allowed_connection_types means: match of this user entry authenticates client
+        # setting account has the same effect. Connections not matching either are unauthenticated.
+        allowed_connection_types: ["UNIXSOCKET"]
+      }
+    ]
+  }
+```
+
 ## When to use UDS, TCP or InProcess connections in NATS
 
 The hard criteria are where the client is located:
