@@ -142,3 +142,5 @@ This bench used pings. Another bench with pubs is slower but the relative perfor
 InProcess does not use system pipes and instead does everything in user space (except for locking). I expected this to be faster than the many kernel/user space switches involved in UDS.
 
 Local TCP is naturally slower, because data has to traverse the network stack. However, it benefits from massive optimizations under heavy load, explaining why it eventually catches up with InProcess under extreme load.
+
+**Strange:** In the ping benchmark, InProc is irreducibly faster in ops/s/client than for two concurrent clients. That effectively means that it's faster to double the load. I have no idea why that is.
