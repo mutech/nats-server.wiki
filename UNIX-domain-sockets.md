@@ -78,6 +78,7 @@ The hard criteria are where the client is located:
 ### Operational aspects:
 - UDS provides secure information channels (no TLS needed)
 - bridges the UNIX security boundaries (availability of UID/GID/PID) to NATS, no need for custom authentication (user/password, JWT, NKEY, TLS certificates). That means you don't need to provision credentials to users or services connecting via UDS.
+- If you use TCP for local and remote connections, you cannot (to my knowlege) configure multiple listeners, one with and the other without TLS. So local TCP would then incur the TLS penalty with little benefit locally, compounded if remote TLS uses mandatory client auth, adding configuration complexity for local connections.
 
 ### Performance:
 - UDS is faster then even InProcess connections (in my benches), at least if there is some CPU capacity left. InProcess and TCP scale better under heavy load (though as soon as a server is under such heavy load, you would have to do something about it). A single client flooding the server with messages via UDS is about 30% faster than InProcess and 3-4 times faster than TCP. Between 3-4 clients doing the same, InProcess catches up with UDS. TCP catches up at about 50 concurrent flooding clients. 
