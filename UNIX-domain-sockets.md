@@ -144,3 +144,9 @@ InProcess does not use system pipes and instead does everything in user space (e
 Local TCP is naturally slower, because data has to traverse the network stack. However, it benefits from massive optimizations under heavy load, explaining why it eventually catches up with InProcess under extreme load.
 
 **Strange:** In the ping benchmark, InProc is irreducibly faster in ops/s/client than for two concurrent clients. That effectively means that it's faster to double the load. I have no idea why that is.
+
+### Disclaimer
+
+Don't take these benchmarks too serious. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
+
+If your use case involves local clients connecting to NATS with a high frequence or volume of messages, I would love to hear how UDS performs in comparison to local TCP. 
