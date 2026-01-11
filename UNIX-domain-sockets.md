@@ -90,50 +90,50 @@ Results of running [bench_transport_test.go](https://github.com/mutech/nats-serv
 
 The measurements are operations/second. "tot" is total operations on server, "cli" is operations per client connection.
 
-  PING
+  PING (with 5 clients now correct)
   | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
   |---------|---------|---------|------------|---------|---------|------------|
-  | 1       | 0.18M   | 0.67M   | 0.45M      | 182K    | 669K    | 448K       |
-  | 2       | 0.36M   | 1.27M   | 1.05M      | 179K    | 637K    | 525K       |
-  | 3       | 0.49M   | 1.71M   | 1.40M      | 162K    | 572K    | 467K       |
-  | 4       | 0.55M   | 1.68M   | 1.92M      | 137K    | 421K    | 479K       |
-  | 5*      | 0.56M   | 1.74M   | 1.83M      | 139K    | 436K    | 457K       |
-  | 8       | 0.97M   | 1.88M   | 3.19M      | 121K    | 235K    | 399K       |
-  | 16      | 1.72M   | 2.24M   | 4.10M      | 108K    | 140K    | 256K       |
-  | 24      | 2.17M   | 2.27M   | 3.98M      | 90K     | 95K     | 166K       |
-
-(5 clients is actually 4, bug in bench)
+  | 1       | 0.18M   | 0.66M   | 0.49M      | 182K    | 661K    | 488K       |
+  | 2       | 0.36M   | 1.26M   | 0.98M      | 182K    | 631K    | 492K       |
+  | 3       | 0.49M   | 1.69M   | 1.53M      | 163K    | 565K    | 511K       |
+  | 4       | 0.53M   | 1.67M   | 1.90M      | 131K    | 417K    | 476K       |
+  | 5       | 0.61M   | 1.72M   | 2.13M      | 122K    | 344K    | 425K       |
+  | 8       | 0.97M   | 1.90M   | 3.17M      | 121K    | 238K    | 396K       |
+  | 16      | 1.91M   | 2.24M   | 4.04M      | 119K    | 140K    | 252K       |
+  | 24      | 2.17M   | 2.28M   | 3.89M      | 90K     | 95K     | 162K       |
 
   PUB256
   | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
   |---------|---------|---------|------------|---------|---------|------------|
-  | 1       | 0.18M   | 0.58M   | 0.45M      | 180K    | 589K    | 446K       |
-  | 4       | 0.66M   | 1.55M   | 1.55M      | 169K    | 394K    | 409K       |
-  | 8       | 0.94M   | 1.69M   | 2.57M      | 123K    | 216K    | 333K       |
-  | 16      | 2.43M   | 1.79M   | 3.06M      | 171K    | 116K    | 195K       |
-  | 24      | 3.06M   | 1.83M   | 2.81M      | 153K    | 79K     | 119K       |
+  | 1       | 0.18M   | 0.58M   | 0.45M      | 180K    | 587K    | 450K       |
+  | 4       | 0.65M   | 1.54M   | 1.65M      | 168K    | 391K    | 419K       |
+  | 8       | 0.93M   | 1.71M   | 2.53M      | 121K    | 216K    | 325K       |
+  | 16      | 2.34M   | 1.80M   | 2.93M      | 179K    | 117K    | 185K       |
+  | 24      | 2.91M   | 1.84M   | 2.60M      | 145K    | 81K     | 110K       |
 
   PUB512
   | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
   |---------|---------|---------|------------|---------|---------|------------|
-  | 1       | 0.17M   | 0.56M   | 0.44M      | 175K    | 570K    | 440K       |
-  | 4       | 0.62M   | 1.41M   | 1.54M      | 160K    | 357K    | 414K       |
-  | 8       | 0.94M   | 1.68M   | 2.52M      | 121K    | 214K    | 323K       |
-  | 16      | 2.46M   | 1.76M   | 2.86M      | 169K    | 114K    | 181K       |
-  | 24      | 2.74M   | 1.80M   | 2.75M      | 130K    | 79K     | 116K       |
+  | 1       | 0.17M   | 0.56M   | 0.44M      | 170K    | 568K    | 437K       |
+  | 4       | 0.59M   | 1.42M   | 1.56M      | 154K    | 361K    | 401K       |
+  | 8       | 0.92M   | 1.65M   | 2.55M      | 120K    | 209K    | 327K       |
+  | 16      | 2.46M   | 1.79M   | 2.85M      | 177K    | 116K    | 180K       |
+  | 24      | 2.63M   | 1.82M   | 2.75M      | 130K    | 80K     | 116K       |
 
   PUB1K
   | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
   |---------|---------|---------|------------|---------|---------|------------|
-  | 1       | 0.17M   | 0.51M   | 0.45M      | 174K    | 512K    | 451K       |
-  | 4       | 0.56M   | 1.27M   | 1.55M      | 144K    | 323K    | 407K       |
-  | 8       | 0.98M   | 1.50M   | 2.42M      | 128K    | 191K    | 315K       |
-  | 16      | 2.34M   | 1.62M   | 2.86M      | 164K    | 105K    | 180K       |
-  | 24      | 2.56M   | 1.62M   | 2.60M      | 116K    | 72K     | 109K       |
+  | 1       | 0.17M   | 0.51M   | 0.43M      | 172K    | 517K    | 427K       |
+  | 4       | 0.58M   | 1.23M   | 1.65M      | 149K    | 314K    | 416K       |
+  | 8       | 0.97M   | 1.56M   | 2.47M      | 126K    | 200K    | 320K       |
+  | 16      | 2.41M   | 1.64M   | 2.88M      | 164K    | 107K    | 183K       |
+  | 24      | 2.44M   | 1.70M   | 2.71M      | 115K    | 74K     | 109K       |
 
 The screenshot below shows the CPU usage during the benchmarks. During TCP benches, network usage showed some activity. Since package sizes in these tests are well below the MTU of ~1.4K, there is little that could impact the benchmarks in terms of configurations. There were no IO related spikes. The benchmarks stress CPU and memory transfer. I would expect different behavior on Apple silicon or server hardware with better IO tuning. If you happen to see differences, please let me know. The last three tests (here 8, 16, 24 clients) use 0.5, 1, 1.5 times the number of cores clients, aiming at producing enough load to stress the CPU.
 
-<img width="1451" height="348" alt="image" src="https://github.com/user-attachments/assets/d3eeb965-59f2-4486-bbe6-cde4f0d95d50" />
+<img width="1451" height="348" alt="image" src="https://github.com/user-attachments/assets/e17466f4-6a1e-47b7-8010-ce61eb0758d6" />
+
+<img width="860" height="754" alt="image" src="https://github.com/user-attachments/assets/6b09ab5b-46cb-430c-8c15-34d7639b58b0" />
 
 ### Interpretation
 
