@@ -60,6 +60,14 @@ An UDS client is allowed to connect if:
 - one or more matching rule defines `allowed_connection_types: ["UNIXSOCKET"]`
 - AND: matching rules define permissions (no default allow policy).
 
-The configuration syntax does not allow custom fields, I didn't want to extend it. The allowed connection types setting is useless for UDS rules (they only apply to UDS connections anyway). So I used the setting as a marker to distinguish "identifying" rules from rules specifying NATS permissions. Rules specifying accounts are also considered identifying.
+The configuration syntax does not allow custom fields, I didn't want to extend it. The allowed connection types setting is useless for UDS rules (they only apply to UDS connections anyway). So I used the setting as a marker to distinguish "authenticating" rules from rules specifying NATS permissions. Rules specifying accounts are also considered authenticating.
 
 Since Linux file permissions only have group/other as distinguishing feature (unless ACL are used), I assume that most sockets will get permissions like 0666. This seems to be too permissive, so I guess this mechanism is justified, if a bit hacky.
+
+### Derived User Names, Identities
+
+My decision to use rules makes naming a user difficult. Currently, a user name is generated as `uid=%d,gid=%d,pid=%s`, but this information is ephemeral and not really complete. A system user is not necessarily a NATS user (e.g. a service running as root id not clearly identified by root and the pid is only meaningful for some time).
+
+I'm planning to use the "authenticating" rule's pattern to generate an identifier based on the expressions used to match the peer credentials. This would look like "uid=%d,gid=%d,pid:systemd-unit=my-service,pid:gid:name=my-app". This would leave out the value of pid, since it just makes it harder to locate the user. Another approach would be to merge all expressions of matching rules and leave out concrete values for uid/gid/pid and generate `<authenticating-expressions>(<authorizing-expressions>)`. This is the closest one could get to a meaningful identity.
+
+Such a meaningful identity would be required to implement [[Peer authentication]]
