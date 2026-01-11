@@ -70,4 +70,4 @@ My decision to use rules makes naming a user difficult. Currently, a user name i
 
 I'm planning to use the "authenticating" rule's pattern to generate an identifier based on the expressions used to match the peer credentials. This would look like "uid=%d,gid=%d,pid:systemd-unit=my-service,pid:gid:name=my-app". This would leave out the value of pid, since it just makes it harder to locate the user. Another approach would be to merge all expressions of matching rules and leave out concrete values for uid/gid/pid and generate `<authenticating-expressions>(<authorizing-expressions>)`. This is the closest one could get to a meaningful identity.
 
-Such a meaningful identity would be required to implement [[Peer authentication]]
+Such a meaningful identity would be required to implement [[Peer authorization]]
