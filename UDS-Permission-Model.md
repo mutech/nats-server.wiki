@@ -11,6 +11,9 @@ UDS integrates into the standard `authorization.users` configuration of NATS, au
 UDS users entries are not 1:1 mappings between Linux and NATS users, they are *rules*. Several rules can match a given set or peer credentials and UDS merges the permissions defined in these rules to assign them to a connection.
 
 ## Permission Specification
+
+See [[UNIX domain sockets]] for an example of a configuration file using this mechanism.
+
 ### Rule Matching
 
 A rule *pattern* consists of one or more *expressions* which in turn consist of a *query*, an *operator* and a *value*. A rule matches if all expressions evaluate to true (AND semantics).
