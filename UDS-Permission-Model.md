@@ -23,16 +23,15 @@ Spaces in patterns are only allowed *after* a comma or *inside* values. This is 
 
 ### Predefined Queries
 
-| Name | Source | Description |
-|------|--------|-------------|
-| uid  | PC.UID | The user ID in Peer Creds |
-| gid  | PC.GID | The (primary) group ID in Peer Creds |
-| pid  | PC.PID | The process ID in Peer Creds |
-| uid:name | uid, /etc/passwd | Lookup uid in user DB |
-| gid:name | gid, /etc/group  | Lookup gid in group DB |
-| pid:gid  | pid, /proc/gid/status | Primary and supplementary groups (includes gid) |
-| pid:gid:name | pid:gid, /etc/group | Lookup pid:gids's in group DB |
-
+| Name | Source | Description | Value Relation |
+|------|--------|-------------|----------------|
+| uid  | PC.UID | The user ID in Peer Creds | equals |
+| gid  | PC.GID | The (primary) group ID in Peer Creds | equals |
+| pid  | PC.PID | The process ID in Peer Creds | equals |
+| uid:name | uid, /etc/passwd | Lookup uid in user DB | equals |
+| gid:name | gid, /etc/group  | Lookup gid in group DB | equals |
+| pid:gid  | pid, /proc/gid/status | Primary and supplementary groups (includes gid) | contains |
+| pid:gid:name | pid:gid, /etc/group | Lookup pid:gids's in group DB | contains |
 
 ### Pub/Sub Permissions
 
