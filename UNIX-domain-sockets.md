@@ -15,10 +15,28 @@ You would need to build this fork. I'm not making releases until I know if there
 - TODO: document how to build, configure and run NATS with UDS
 - TODO: verify which client APIs support UDS via URLs already (if any), document, ...
 
-### Example Configuration (untested)
+### Example Configuration
+
+UDS has a different permission model semantics than NATS users or TLS users:
+- User names in config are rules, not 1:1 mappings.
+- Multiple rules can match a client connection:
+  - PUB/SUB permissions are merged, adding rules from all matches. This works because DENY permissions are immediate, overriding ALLOW.
+  - Response permissions are expansive (limit beats undefined, higher limit beats lower limit)
+- Only one matching rule is allowed to assign an account to a connection (must be unique)
+- A connection is authenticated if and only if:
+  - Some permissions are assigned (to avoid default allow policy)
+  - Either/Or:
+    - One matching rule assigns an account 
+    - One or more matching rules set `allowed_connection_types` to `[ "UNIXSOCKET" ]`. This setting is meaningless, since the configuration is only used for UDS. I use this as a marker to avoid extending the configuration with a new attribute (assuming this is not desired upstream). It would be better to have an attribute `connect: ALLOW/DENY` or something similar and more explicit.
+
+The rationale for this semantic is:
+- Both NATS and Linux permission models are limited and static. This model offers something more flexible using rules and negations.
+- UDS may be world accessible (depending on use case) and it's desirable to deny access to NATS and not just setup subject permissions.
+
+This is how it looks:
 
 ```
-# /etc/nats/nats.conf
+  # /etc/nats/nats.conf
 
   uds_path: /var/run/nats/nats.sock
 
@@ -61,6 +79,17 @@ You would need to build this fork. I'm not making releases until I know if there
     ]
   }
 ```
+UDS rules are distinguished from normal user accounts by the user name. A username matching `/^[ugp]id[:!=]/` is recognized as UDS peer credential rule.
+
+A rule has the form `<expression>,<opt-spcs><expression>...`.
+
+An expression has the form `<query><operator><value>`
+
+A query starts with `uid`, `gid`, or `pid` optionally followed by `/:[^!=]+/` (colon followed by characters other than `!` or `=`).
+
+There is a set of predefined queries and you can register custom queries.
+
+This rule matching mechanism is still in flux and will likely change.
 
 ## When to use UDS, TCP or InProcess connections in NATS
 
