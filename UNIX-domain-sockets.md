@@ -21,6 +21,8 @@ You would need to build this fork. I'm not making releases until I know if there
 
 See [[UDS permission model]] for an explanation of settings in authorization.
 
+(This config is not tested, just for illustration, still working on it)
+
 ```
   # /etc/nats/nats.conf
 
