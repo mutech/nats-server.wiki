@@ -8,6 +8,13 @@ Connections are private, unprivileged processes cannot observe the traffic. The 
 
 UDS are generally faster than local TCP connections. I said generally, because when the CPU is under heavy load, local TCP seems to perform better.
 
+## How to use UDS with NATS
+
+You would need to build this fork. I'm not making releases until I know if there is interest by upstream to merge these changes.
+
+- TODO: document how to build, configure and run NATS with UDS
+- TODO: verify which client APIs support UDS via URLs already (if any), document, ...
+
 ## When to use UDS, TCP or InProcess connections in NATS
 
 The hard criteria are where the client is located:
