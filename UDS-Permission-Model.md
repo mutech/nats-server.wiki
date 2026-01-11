@@ -18,7 +18,7 @@ See [[UNIX domain sockets]] for an example of a configuration file using this me
 
 A rule *pattern* consists of one or more *expressions* which in turn consist of a *query*, an *operator* and a *value*. A rule matches if all expressions evaluate to true (AND semantics).
 
-A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one of the above followed by `:<suffix>`. UDS has a set of predefined queries such as `uid:name`, `gid:name`, and maybe `pid:systemd-unit`. Queries without `:<suffix>` directly access the peer credential values obtained from the connection. Other queries obtain auxiliary information from the system based on these, e.g. the user name defined in `/etc/passwd`. Custom queries can be defined using a public API (mainly for embedded NATS servers).
+A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one of the above followed by `:<suffix>`. UDS has a set of predefined queries such as `uid:name`, or `gid:name`. Queries without `:<suffix>` directly access the peer credential values obtained from the connection. Other queries obtain auxiliary information from the system based on these, e.g. the user name defined in `/etc/passwd`. Custom queries can be defined using a public API (mainly for embedded NATS servers).
 
 Currently, two operators are supported: `=` and `!=`. Queries evaluate to true or false, based on the peer credentials and the value defined in the expression. The operator compares the result with `true`.
 
@@ -66,8 +66,8 @@ Since Linux file permissions only have group/other as distinguishing feature (un
 
 ### Derived User Names, Identities
 
-My decision to use rules makes naming a user difficult. Currently, a user name is generated as `uid=%d,gid=%d,pid=%s`, but this information is ephemeral and not really complete. A system user is not necessarily a NATS user (e.g. a service running as root id not clearly identified by root and the pid is only meaningful for some time).
+My decision to use rules makes naming a user difficult. Currently, a user name is generated as `uid=%d,gid=%d,pid=%s`, but this information is ephemeral and not really complete. A system user is not necessarily a NATS user (e.g. a service running as root is not clearly identified by root and the pid is only meaningful for some time).
 
 I'm planning to use the "authenticating" rule's pattern to generate an identifier based on the expressions used to match the peer credentials. This would look like "uid=%d,gid=%d,pid:systemd-unit=my-service,pid:gid:name=my-app". This would leave out the value of pid, since it just makes it harder to locate the user. Another approach would be to merge all expressions of matching rules and leave out concrete values for uid/gid/pid and generate `<authenticating-expressions>(<authorizing-expressions>)`. This is the closest one could get to a meaningful identity.
 
-Such a meaningful identity would be required to implement [[Peer authorization]]
+Such a meaningful identity would be required to implement [[Peer authorization]], to provide authorizing clients a stable and more meaningful information than just uid/pid/gid, instead they would see what criteria have been use for the authentication.
