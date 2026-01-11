@@ -11,3 +11,22 @@ The identity is provided in a special message header, that is injected upon rece
 This mechanism also allows a NATS server to implement a reliable isolation of INBOXes for responders, without explicit involvement or configuration of involved clients.
 
 This is not yet implemented.
+
+## Brainstorming
+
+### Identity Format
+
+```
+  system:mechanism:user-name:roles:details
+    │       │          │       │      │
+    │       │          │       │      └─ JWT claims, TLS CN/SAN, UDS expressions...
+    │       │          │       └─ role1,role2 (from ROLE rules)
+    │       │          └─ from USER rule name
+    │       └─ UDS/TLS/JWT/NKEY/MQTT
+    └─ cluster or server name
+```
+Examples:
+
+- `prod:UDS:alice:developers,admins:uid=1000`
+- `prod:TLS:bob:readonly:CN=bob@example.com,O=ACME`
+- `prod:JWT:service-x:api-access:iss=auth.example.com,sub=svc123`
