@@ -147,6 +147,8 @@ Local TCP is naturally slower, because data has to traverse the network stack. H
 
 **Strange:** In the ping benchmark, InProc is irreducibly faster in ops/s/client than for two concurrent clients. That effectively means that it's faster to double the load. I have no idea why that is.
 
+Visually, the CPU color coding correlates to where UDS (green), InProc (yellow-orange) and TCP (red) are winning or competitive.
+
 ### Disclaimer
 
 Don't take these benchmarks too serious. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
