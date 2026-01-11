@@ -29,29 +29,58 @@ The hard criteria are where the client is located:
 ### Performance:
 - UDS is faster then even InProcess connections (in my benches), at least if there is some CPU capacity left. InProcess and TCP scale better under heavy load (though as soon as a server is under such heavy load, you would have to do something about it). A single client flooding the server with messages is about twice as fast and 3-4 times faster than TCP. Between 3-4 clients doing the same, InProcess catches up with UDS. TCP catches up at about 50 concurrent flooding clients. 
 
-  Total ops/s:
+# Appendix
 
-  | Clients | TCP   | UDS   | InProc |
-  |---------|-------|-------|--------|
-  | 1       | 309K  | 1.15M | 632K   |
-  | 10      | 2.05M | 3.47M | 6.11M  |
-  | 15      | 2.63M | 3.67M | 7.43M  |
-  | 20      | 2.98M | 3.79M | 6.90M  |
-  | 25      | 3.18M | 3.83M | 6.74M  |
-  | 50      | 4.10M | 3.93M | 6.87M  |
-  | 100     | 5.72M | 3.97M | 7.10M  |
+## Benchmark Results
 
-  Per client ops/s:
+Results of running [bench_transport_test.go](https://github.com/mutech/nats-server/blob/main/test/bench_transport_test.go) (and letting AI report on them).
 
-  | Clients | TCP  | UDS   | InProc |
-  |---------|------|-------|--------|
-  | 1       | 309K | 1.15M | 632K   |
-  | 10      | 205K | 347K  | 611K   |
-  | 15      | 175K | 245K  | 495K   |
-  | 20      | 149K | 189K  | 345K   |
-  | 25      | 127K | 153K  | 270K   |
-  | 50      | 82K  | 79K   | 137K   |
-  | 100     | 57K  | 40K   | 71K    |
+The measurements are operations/second. "tot" is total operations on server, "cli" is operations per client connection.
+
+  PING
+  | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
+  |---------|---------|---------|------------|---------|---------|------------|
+  | 1       | 0.18M   | 0.67M   | 0.45M      | 182K    | 669K    | 448K       |
+  | 2       | 0.36M   | 1.27M   | 1.05M      | 179K    | 637K    | 525K       |
+  | 3       | 0.49M   | 1.71M   | 1.40M      | 162K    | 572K    | 467K       |
+  | 4       | 0.55M   | 1.68M   | 1.92M      | 137K    | 421K    | 479K       |
+  | 5*      | 0.56M   | 1.74M   | 1.83M      | 139K    | 436K    | 457K       |
+  | 8       | 0.97M   | 1.88M   | 3.19M      | 121K    | 235K    | 399K       |
+  | 16      | 1.72M   | 2.24M   | 4.10M      | 108K    | 140K    | 256K       |
+  | 24      | 2.17M   | 2.27M   | 3.98M      | 90K     | 95K     | 166K       |
+
+(5 clients is actually 4, bug in bench)
+
+  PUB256
+  | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
+  |---------|---------|---------|------------|---------|---------|------------|
+  | 1       | 0.18M   | 0.58M   | 0.45M      | 180K    | 589K    | 446K       |
+  | 4       | 0.66M   | 1.55M   | 1.55M      | 169K    | 394K    | 409K       |
+  | 8       | 0.94M   | 1.69M   | 2.57M      | 123K    | 216K    | 333K       |
+  | 16      | 2.43M   | 1.79M   | 3.06M      | 171K    | 116K    | 195K       |
+  | 24      | 3.06M   | 1.83M   | 2.81M      | 153K    | 79K     | 119K       |
+
+  PUB512
+  | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
+  |---------|---------|---------|------------|---------|---------|------------|
+  | 1       | 0.17M   | 0.56M   | 0.44M      | 175K    | 570K    | 440K       |
+  | 4       | 0.62M   | 1.41M   | 1.54M      | 160K    | 357K    | 414K       |
+  | 8       | 0.94M   | 1.68M   | 2.52M      | 121K    | 214K    | 323K       |
+  | 16      | 2.46M   | 1.76M   | 2.86M      | 169K    | 114K    | 181K       |
+  | 24      | 2.74M   | 1.80M   | 2.75M      | 130K    | 79K     | 116K       |
+
+  PUB1K
+  | Clients | TCP tot | UDS tot | InProc tot | TCP/cli | UDS/cli | InProc/cli |
+  |---------|---------|---------|------------|---------|---------|------------|
+  | 1       | 0.17M   | 0.51M   | 0.45M      | 174K    | 512K    | 451K       |
+  | 4       | 0.56M   | 1.27M   | 1.55M      | 144K    | 323K    | 407K       |
+  | 8       | 0.98M   | 1.50M   | 2.42M      | 128K    | 191K    | 315K       |
+  | 16      | 2.34M   | 1.62M   | 2.86M      | 164K    | 105K    | 180K       |
+  | 24      | 2.56M   | 1.62M   | 2.60M      | 116K    | 72K     | 109K       |
+
+<img width="1451" height="348" alt="image" src="https://github.com/user-attachments/assets/d3eeb965-59f2-4486-bbe6-cde4f0d95d50" />
+
+### Interpretation
 
 Running 1 client, I see ~30% CPU usage on my i7/16 cores. 4 clients almost saturate the CPU (this is where InProcess and UDS are about even).
 
