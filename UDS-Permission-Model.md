@@ -33,6 +33,12 @@ Spaces in patterns are only allowed *after* a comma or *inside* values. This is 
 | pid:gid  | pid, /proc/gid/status | Primary and supplementary groups (includes gid) | contains |
 | pid:gid:name | pid:gid, /etc/group | Lookup pid:gids's in group DB | contains |
 
+This can be easily extended to support things like:
+- Status: `uid:status!=locked`
+- Type: `uid:type=system`
+- Service member: `pid:systemd-unit=some.service`
+- Crazy: `uid:request-yubikey` (sending out a NATS request to a user requesting interactive 2-factor auth)
+
 ### Pub/Sub Permissions
 
 All pub/sub permissions defined in rules matching given peer credentials are merged. This works because DENY permissions are absolute.
