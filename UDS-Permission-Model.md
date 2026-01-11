@@ -37,7 +37,7 @@ This can be easily extended to support things like:
 - Status: `uid:status!=locked`
 - Type: `uid:type=system`
 - Service member: `pid:systemd-unit=some.service`
-- Crazy: `uid:request-yubikey` (sending out a NATS request to a user requesting interactive 2-factor auth)
+- Crazy: `gid:name=yubikey-users,uid:request-yubikey` (sending out a NATS request to a user requesting interactive 2-factor auth if available)
 
 ### Pub/Sub Permissions
 
