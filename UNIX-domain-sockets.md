@@ -2,11 +2,11 @@
 
 ## What UNIX domain sockets are
 
-UNIX domain sockets (UDS) are files that, when opened, provide a bidirectional IO stream (connection) between the process that created the socket (service) and the connecting process (client). The stream can be used like a TCP connection. Additionally, pipes also provide peer credentials (user, group and process ID on Linux) and allow the connected processes to exchange file descriptors.
+UNIX domain sockets (UDS) are files that, when opened, provide a bidirectional IO stream (connection) between the process that created the socket (service) and the connecting process (client). The stream can be used like a TCP connection. Additionally, UDS also provide peer credentials (user, group and process ID on Linux) and allow the connected processes to exchange file descriptors.
 
 A UDS can be protected by file permissions to limit which processes can connect to the service.
 
-Connections are private, unprivileged processes cannot observe the traffic. The connection itself does not grant the peers any special privileges, but through the exchange of file descriptors, several controlled privilege escalation methods are available.
+Connections are private, unprivileged processes cannot observe the traffic. The connection itself does not grant the peers any special privileges (unlike Windows named pipes), but through the exchange of file descriptors, several controlled privilege escalation methods are available.
 
 UDS are generally faster than local TCP connections. I said generally, because when the CPU is under heavy load, local TCP seems to perform better.
 
