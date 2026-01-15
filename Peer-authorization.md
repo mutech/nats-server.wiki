@@ -30,3 +30,19 @@ Examples:
 - `prod:UDS:alice:developers,admins:uid=1000`
 - `prod:TLS:bob:readonly:CN=bob@example.com,O=ACME`
 - `prod:JWT:service-x:api-access:iss=auth.example.com,sub=svc123`
+
+## Design Notes
+
+### Using Message Headers
+
+The choice of using message headers is questionable, because these are currently owned by clients only (the server does not read or modify them AFAIK). The alternative is to use a protocol header. However that would be a breaking change requiring client protocol support. Headers are less intrusive, but require some uniqueness criteria and might break clients that use fragile header processing.
+
+Another issue is that this is the hot path. Injecting headers should not involve allocations or memory copy operations, to avoid negatively impacting the performance.
+
+### Message Volume
+
+The size of an identity header can impact performance and bandwidth for tiny messages or messages traversing servers collecting an identity trace. To avoid a disproportional penalty, peer authentication needs to provide a configuration option:
+- Limit generation of identity headers based on subjects
+- Choose different identity formats (JWT may be huge) or types
+- Limit identity generation to local clients (vs. server connections)
+- Replace trace identities instead of prepending to them
