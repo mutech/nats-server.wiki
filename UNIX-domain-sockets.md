@@ -172,3 +172,34 @@ Visually, the CPU color coding correlates to where UDS (green), InProc (yellow-o
 Don't take these benchmarks too serious. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
 
 If your use case involves local clients connecting to NATS with a high frequence or volume of messages, I would love to hear how UDS performs in comparison to local TCP. 
+
+## Design Notes
+
+### Multiple UDS Sockets
+
+This is probably not needed. The only valid reason I can see is if internal NATS permissions are not sufficient and different socket permissions are required. I don't see why that would be (both needed to eventually be restricted by NATS/UDS permissions).
+
+If a use case for this pops up, I designed the options and client infos such that this would not become a breaking change.
+
+To implement this, the following user visible changes would be required:
+- Support repeated options (multiple `--uds` options)
+- Add a `name=` option to `--uds` defaulting to `"default"`.
+- Add `name=` to UDS client info
+- Add alternative UDS config option supporting UDS = { name: { current-UDS-config } } (or add name property to an array). AFAIK, polymorphic config works.
+- Socket permissions would have to be qualified by UDS name, defaulting to either "default" or any.
+
+Internally, UDS server state would need to become an array or map.
+
+Code handling UDS listeners would need to handle multiple sockets.
+
+### Configuration Reload
+
+Currently, UDS does not support hot reload. To support it, the following needs to be considered:
+
+- Existing client connections MUST be closed if:
+  - Socket permissions became more restrictive (either for all clients or based on their peer credentials, would boot clients with access based on ACLs or other mechanisms)
+  - UDS/NATS permissions became more restrictive (needs reevaluation and compare of effective perms)
+- Existing client connections MAY be closed if:
+  - UDS/NATS permissions become more permissive (reevaluation)
+- Socket permissions and ownership can be changed without affecting the listener (but: see client connections)
+- Socket file can probably be renamed or moved without affecting the listener. However, the client info is then no longer valid (might not matter)
