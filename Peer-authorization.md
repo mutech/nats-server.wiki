@@ -46,3 +46,19 @@ The size of an identity header can impact performance and bandwidth for tiny mes
 - Choose different identity formats (JWT may be huge) or types
 - Limit identity generation to local clients (vs. server connections)
 - Replace trace identities instead of prepending to them
+
+### Trust Zones and Signatures
+
+A (sub/resp) client connected to a server using peer identities necessarily has to trust the server to have authenticated the connecting client and authorized the client to publish a message to the receiving subject. 
+
+An identity provided by a remote server can only be trusted:
+- if the chain of servers is trusted in its entirety,
+- or if the remote server signed the identity.
+
+A remotely signed identity can only be trusted independently if the receiving client can verify the signature.
+
+Ideally, a server should provide a client a trust zone topology specifying:
+- A mapping of identities to application trust zones (who is this identity in the context of an application)
+- Trust level of identities (protection from forgery/impersonation)
+- Expose based on message paths (network traversal, etc.)
+- Subject tree exposure (where is a subject visible: local, cluster, exports, etc.)
