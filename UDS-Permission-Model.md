@@ -62,7 +62,7 @@ An UDS client is allowed to connect if:
 
 The configuration syntax does not allow custom fields, I didn't want to extend it. The allowed connection types setting is useless for UDS rules (they only apply to UDS connections anyway). So I used the setting as a marker to distinguish "authenticating" rules from rules specifying NATS permissions. Rules specifying accounts are also considered authenticating.
 
-Since Linux file permissions only have group/other as distinguishing feature (unless ACL are used), I assume that most sockets will get permissions like 0666. This seems to be too permissive, so I guess this mechanism is justified, if a bit hacky.
+Linux file permissions only have group/other as distinguishing feature (unless ACLs are used). Socket permissions can be configured via the `group` and `mode` options (see [[UNIX domain sockets]]), allowing restrictive setups like `mode: 0660` with a specific group. For finer-grained control, the rule-based authentication mechanism described above provides additional flexibility.
 
 ### Derived User Names, Identities
 

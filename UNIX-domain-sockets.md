@@ -17,6 +17,20 @@ You would need to build this fork. I'm not making releases until I know if there
 - TODO: document how to build, configure and run NATS with UDS
 - TODO: verify which client APIs support UDS via URLs already (if any), document, ...
 
+### Command Line
+
+```
+# Basic usage - just specify the socket path
+nats-server --uds /var/run/nats/nats.sock
+
+# With socket permissions - restrict to 'nats' group with mode 0660
+nats-server --uds "/var/run/nats/nats.sock;group=nats;mode=0660"
+```
+
+Options:
+- `group=<name|gid>` - Set socket group ownership (name or numeric GID)
+- `mode=<octal>` - Set socket file permissions (e.g., 0660)
+
 ### Example Configuration
 
 See [[UDS permission model]] for an explanation of settings in authorization.
@@ -26,7 +40,11 @@ See [[UDS permission model]] for an explanation of settings in authorization.
 ```
   # /etc/nats/nats.conf
 
-  uds_path: /var/run/nats/nats.sock
+  uds {
+    path: /var/run/nats/nats.sock
+    group: nats   # optional: set socket group ownership
+    mode: 0660    # optional: set socket file permissions
+  }
 
   accounts: {
     SYS: { users: [] }  # system account
