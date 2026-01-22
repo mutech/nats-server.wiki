@@ -34,10 +34,10 @@ A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one o
 | uid         | PC.UID                | The user ID in Peer Creds                          | equals         | values contains uid      |
 | gid         | PC.GID                | The (primary) group ID in Peer Creds               | equals         | values contains gid      |
 | pid         | PC.PID                | The process ID in Peer Creds                       | equals         | values contains pid      |
-| uid.name    | uid, /etc/passwd      | Lookup uid in user DB                              | equals         | contains                 |
-| gid.name    | gid, /etc/group       | Lookup gid in group DB                             | equals         | contains                 |
-| groups      | pid, /proc/pid/status | Primary and supplementary group IDs (includes gid) | contains       | contains all values      |
-| groups.name | pid:gid, /etc/group   | Lookup groups in group DB                          | contains       | contains all values      |
+| uid.name    | uid, /etc/passwd      | Lookup uid in user DB                              | equals         | values contains name     |
+| gid.name    | gid, /etc/group       | Lookup gid in group DB                             | equals         | values contains name     |
+| groups      | pid, /proc/pid/status | Primary and supplementary group IDs (includes gid) | contains       | intersection not empty   |
+| groups.name | pid:gid, /etc/group   | Lookup groups in group DB                          | contains       | intersection not empty   |
 
 This can be easily extended to support things like:
 - Status: `{!uid.status: "locked"}`
