@@ -29,15 +29,15 @@ A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one o
 
 ### Predefined Queries
 
-| Name        | Source                | Description                                        | Value Relation |
-|-------------|-----------------------|----------------------------------------------------|----------------|
-| uid         | PC.UID                | The user ID in Peer Creds                          | equals         |
-| gid         | PC.GID                | The (primary) group ID in Peer Creds               | equals         |
-| pid         | PC.PID                | The process ID in Peer Creds                       | equals         |
-| uid.name    | uid, /etc/passwd      | Lookup uid in user DB                              | equals         |
-| gid.name    | gid, /etc/group       | Lookup gid in group DB                             | equals         |
-| groups      | pid, /proc/pid/status | Primary and supplementary group IDs (includes gid) | contains       |
-| groups.name | pid:gid, /etc/group   | Lookup groups in group DB                          | contains       |
+| Name        | Source                | Description                                        | Value Relation | Multiple Values Relation |
+|-------------|-----------------------|----------------------------------------------------|----------------|--------------------------|
+| uid         | PC.UID                | The user ID in Peer Creds                          | equals         | values contains uid      |
+| gid         | PC.GID                | The (primary) group ID in Peer Creds               | equals         | values contains gid      |
+| pid         | PC.PID                | The process ID in Peer Creds                       | equals         | values contains pid      |
+| uid.name    | uid, /etc/passwd      | Lookup uid in user DB                              | equals         | contains                 |
+| gid.name    | gid, /etc/group       | Lookup gid in group DB                             | equals         | contains                 |
+| groups      | pid, /proc/pid/status | Primary and supplementary group IDs (includes gid) | contains       | contains all values      |
+| groups.name | pid:gid, /etc/group   | Lookup groups in group DB                          | contains       | contains all values      |
 
 This can be easily extended to support things like:
 - Status: `{!uid.status: "locked"}`
