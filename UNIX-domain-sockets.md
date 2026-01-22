@@ -38,52 +38,54 @@ See [[UDS permission model]] for an explanation of settings in authorization.
 (This config is not tested, just for illustration, still working on it)
 
 ```
-  # /etc/nats/nats.conf
+# /etc/nats/nats.conf
 
-  uds {
-    path: /var/run/nats/nats.sock
-    group: nats   # optional: set socket group ownership
-    mode: 0660    # optional: set socket file permissions
-  }
+uds {
+  path: /var/run/nats/nats.sock
+  group: nats   # optional: set socket group ownership
+  mode: 0660    # optional: set socket file permissions
+}
 
-  accounts: {
-    SYS: { users: [] }  # system account
-    APP: { users: [] }  # application account
-  }
-
-  authorization: {
-    users: [
-      # Rule 1: Deny privileged.> to non-root users not in wheel
-      {
-        user: "uid!=0,pid:gid:name!=wheel"
-        permissions: {
-          publish:   { deny: ["privileged.>"] }
-          subscribe: { deny: ["privileged.>"] }
-        }
+authorization: {
+  users: [
+    # Rule 1: Deny privileged.> to non-root users not in wheel
+    {
+      uds: {
+        role: "unprivileged",
+        match: { !uid: 0, !groups.name: "wheel" }
       }
-
-      # Rule 2: Allow apps.myapp.> for myapp group members
-      {
-        user: "pid:gid:name=myapp"
-        permissions: {
-          publish:   { allow: ["apps.myapp.>"] }
-          subscribe: { allow: ["apps.myapp.>"] }
-        }
+      permissions: {
+        publish:   { deny: ["privileged.>"] },
+        subscribe: { deny: ["privileged.>"] }
       }
+    }
 
-      # Rule 3: Base connectivity for UID with /etc/passwd entry (pw-lookup not empty)
-      {
-        user: "uid:name!="
-        permissions: {
-          publish:   { allow: ["public.>"] }
-          subscribe: { allow: ["public.>", "_INBOX.>"] }
-        }
-        # explicit setting of allowed_connection_types means: match of this user entry authenticates client
-        # setting account has the same effect. Connections not matching either are unauthenticated.
-        allowed_connection_types: ["UNIXSOCKET"]
+    # Rule 2: Allow apps.myapp.> for myapp group members
+    {
+      uds: {
+        role: "myapp",
+        match: { groups.name: "myapp" }
       }
-    ]
-  }
+      permissions: {
+        publish:   { allow: ["apps.myapp.>"] },
+        subscribe: { allow: ["apps.myapp.>"] }
+      }
+    }
+
+    # Rule 3: Base connectivity for UID with /etc/passwd entry (pw-lookup not empty)
+    {
+      user: "local-user", # allow authentication, use local-user as user name
+      uds: {
+        role: "local-user",
+        match: { !uid.name: "" }
+      },
+      permissions: {
+        publish:   { allow: ["public.>"] },
+        subscribe: { allow: ["public.>", "_INBOX.>"] }
+      }
+    }
+  ]
+}
 ```
 
 ## When to use UDS, TCP or InProcess connections in NATS
