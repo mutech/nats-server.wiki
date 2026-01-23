@@ -79,6 +79,6 @@ Role names are only used in UDS. They need to be unique across all UDS rules.
 
 In preparation of [[Peer authorization]] support, UDS generates **identities** for an authorized connection.
 
-A UDS identity has the format "<username>:<role1>,<role2>,...:<additional information>".
+A UDS identity has the format `<username>:<role1>,<role2>,...:<additional information>`.
 
-An identity will probably look like: "<nats-server ID>:uds:<UDS identity>"
+An identity will probably look like: `<nats-server ID>:uds:<UDS identity>`
