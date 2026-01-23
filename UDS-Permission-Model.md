@@ -25,7 +25,7 @@ See [[UNIX domain sockets]] for an example configuration.
 
 A rule *pattern* consists of one or more *alternatives*. The rule matches if at least one alternative matches. An *alternative* is a set of *expressions* which in turn consist of a *query* (possibly negated) and a *value*. An alternative matches if all expressions evaluate to true (AND semantics).
 
-A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one of the above followed by `:<suffix>`. UDS has a set of predefined queries such as `uid:name`, or `gid:name`. Queries without `:<suffix>` directly access the peer credential values obtained from the connection. Other queries obtain auxiliary information from the system based on these, e.g. the user name defined in `/etc/passwd`. Custom queries can be defined using a public API (mainly for embedded NATS servers).
+A *query* is identified by name. Query names are `uid`, `gid`, `pid`, `groups` or one of the above followed by `.<suffix>`. UDS has a set of predefined queries such as `uid.name`, or `gid.name`. Queries without `.<suffix>` directly access the peer credential values obtained from the connection. Other queries obtain auxiliary information from the system based on these, e.g. the user name defined in `/etc/passwd`. Custom queries can be defined using a public API (mainly for embedded NATS servers).
 
 ### Predefined Queries
 
@@ -37,7 +37,7 @@ A *query* is identified by name. Query names are `uid`, `gid`, or `pid` or one o
 | uid.name    | uid, /etc/passwd      | Lookup uid in user DB                              | equals         | values contains name     |
 | gid.name    | gid, /etc/group       | Lookup gid in group DB                             | equals         | values contains name     |
 | groups      | pid, /proc/pid/status | Primary and supplementary group IDs (includes gid) | contains       | intersection not empty   |
-| groups.name | pid:gid, /etc/group   | Lookup groups in group DB                          | contains       | intersection not empty   |
+| groups.name | groups, /etc/group    | Lookup groups in group DB                          | contains       | intersection not empty   |
 
 This can be easily extended to support things like:
 - Status: `{!uid.status: "locked"}`
