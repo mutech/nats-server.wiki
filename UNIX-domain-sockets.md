@@ -12,10 +12,9 @@ UDS are generally faster than local TCP connections. I said generally, because w
 
 ## How to use UDS with NATS
 
-You would need to build this fork. I'm not making releases until I know if there is interest by upstream to merge these changes.
-
-- TODO: document how to build, configure and run NATS with UDS
-- TODO: verify which client APIs support UDS via URLs already (if any), document, ...
+You need to build this fork — there are no releases yet. Build the server like any
+Go project (`go build ./...` in the [nats-server](https://github.com/mutech/nats-server)
+fork), then run it with a `--uds` flag or a `uds { }` config block (below).
 
 ### Command Line
 
@@ -33,9 +32,10 @@ Options:
 
 ### Example Configuration
 
-See [[UDS permission model]] for an explanation of settings in authorization.
-
-(This config is not tested, just for illustration, still working on it)
+See [[UDS permission model]] for what these rules mean. Adapt the group and
+subject names to your system. Note that dotted and negated match keys
+(`uid.name`, `!uid`, `!groups.name`) must be quoted, or NATS config splits them
+into nested maps and parsing fails.
 
 ```
 # /etc/nats/nats.conf
@@ -46,13 +46,13 @@ uds {
   mode: 0660    # optional: set socket file permissions
 }
 
-authorization: {
+authorization {
   users: [
-    # Rule 1: Deny privileged.> to non-root users not in wheel
+    # Role rule: deny privileged.> to non-root users not in the wheel group.
     {
       uds: {
         role: "unprivileged",
-        match: { !uid: 0, !groups.name: "wheel" }
+        match: { "!uid": 0, "!groups.name": "wheel" }
       }
       permissions: {
         publish:   { deny: ["privileged.>"] },
@@ -60,11 +60,11 @@ authorization: {
       }
     }
 
-    # Rule 2: Allow apps.myapp.> for myapp group members
+    # Role rule: allow apps.myapp.> for myapp group members.
     {
       uds: {
         role: "myapp",
-        match: { groups.name: "myapp" }
+        match: { "groups.name": "myapp" }
       }
       permissions: {
         publish:   { allow: ["apps.myapp.>"] },
@@ -72,12 +72,16 @@ authorization: {
       }
     }
 
-    # Rule 3: Base connectivity for UID with /etc/passwd entry (pw-lookup not empty)
+    # Mixed rule (user + role): base connectivity for any uid that has a passwd
+    # entry. This is the only rule with a user name, so it authenticates the
+    # connection (as "local-user", with role "local-user"); the role rules above
+    # only contribute permissions. Without an authenticating rule the peer is
+    # rejected.
     {
-      user: "local-user", # allow authentication, use local-user as user name
+      user: "local-user",
       uds: {
         role: "local-user",
-        match: { !uid.name: "" }
+        match: { "!uid.name": "" }
       },
       permissions: {
         publish:   { allow: ["public.>"] },
@@ -87,6 +91,34 @@ authorization: {
   ]
 }
 ```
+
+To place a peer in a specific account instead of the global account `$G` — for
+example the system account for monitoring — put the rule inside `accounts { }`;
+see [[UDS permission model]].
+
+### Connecting a client
+
+Standard NATS clients dial TCP and have no UDS URL scheme, so the connection is
+made through a custom dialer. The [natscli](https://github.com/mutech/natscli) fork
+adds a `nats+uds://` scheme that does this for you — the URL is `nats+uds://`
+(empty host) followed by the absolute socket path:
+
+```
+nats --server "nats+uds:///var/run/nats/nats.sock" <command>
+```
+
+Programmatic clients need no library fork: set a custom dialer
+(`nats.SetCustomDialer`) that dials `unix` instead of `tcp`.
+
+### Deployment note: peer credentials and user namespaces
+
+Peer-credential matching needs the server to see real host uids/gids. If the
+server runs inside a user namespace that remaps uids — for example systemd
+`PrivateUsers=true`, which is the default in the nixpkgs unit — unmapped peer
+uids collapse to the overflow id `nobody` (65534). Only root and the service's
+own uid then match their rules, and every other peer is silently rejected. Run
+the server with `PrivateUsers=false` (or a full identity map) when using UDS
+peer-credential authentication.
 
 ## When to use UDS, TCP or InProcess connections in NATS
 
@@ -196,7 +228,12 @@ Code handling UDS listeners would need to handle multiple sockets.
 
 ### Configuration Reload
 
-Currently, UDS does not support hot reload. To support it, the following needs to be considered:
+UDS authorization **rules** support reload: on signal-reload they are
+re-evaluated like ordinary users (existing connections are re-authenticated, new
+connections use the new rules). The **socket** configuration (`path`, `group`,
+`mode`) does not reload yet — changing it needs a restart.
+
+Socket-level reload would still need to consider existing connections:
 
 - Existing client connections MUST be closed if:
   - Socket permissions became more restrictive (either for all clients or based on their peer credentials, would boot clients with access based on ACLs or other mechanisms)
