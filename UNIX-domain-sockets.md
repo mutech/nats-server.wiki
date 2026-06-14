@@ -228,12 +228,18 @@ Code handling UDS listeners would need to handle multiple sockets.
 
 ### Configuration Reload
 
-UDS authorization **rules** support reload: on signal-reload they are
-re-evaluated like ordinary users (existing connections are re-authenticated, new
-connections use the new rules). The **socket** configuration (`path`, `group`,
-`mode`) does not reload yet — changing it needs a restart.
+Config reload applies new UDS authorization **rules to new connections**.
+*Existing* UDS peer-cred connections keep the account and permissions they were
+given and are not re-evaluated — the standard reload authorization machinery is
+user-based (it looks rules up by configured user name) and does not model
+peer-cred connections, so they are deliberately left untouched rather than
+disconnected. A rule change therefore takes effect for a live peer only when it
+reconnects. The **socket** configuration (`path`, `group`, `mode`) does not
+reload at all yet — changing it needs a restart.
 
-Socket-level reload would still need to consider existing connections:
+Re-evaluating existing peer-cred connections on reload (so a tightened rule
+applies immediately, like it does for TCP users) is future work. It would need
+to consider:
 
 - Existing client connections MUST be closed if:
   - Socket permissions became more restrictive (either for all clients or based on their peer credentials, would boot clients with access based on ACLs or other mechanisms)
