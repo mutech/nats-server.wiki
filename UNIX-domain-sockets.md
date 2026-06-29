@@ -128,7 +128,7 @@ The hard criteria are where the client is located:
 - TCP works everywhere
 
 ### Operational aspects:
-- UDS provides secure information channels (no TLS needed). If you use TCP for local and remote connections, you cannot (to my knowlege) configure multiple listeners, one with and the other without TLS. So local TCP would then incur the TLS penalty with little benefit locally, compounded if remote TLS uses mandatory client auth, adding configuration complexity for local connections.
+- UDS provides secure information channels (no TLS needed). If you use TCP for local and remote connections, you cannot (to my knowledge) configure multiple listeners, one with and the other without TLS. So local TCP would then incur the TLS penalty with little benefit locally, compounded if remote TLS uses mandatory client auth, adding configuration complexity for local connections.
 - UDS bridges the UNIX security boundaries (availability of UID/GID/PID) to NATS, no need for custom authentication (user/password, JWT, NKEY, TLS certificates). That means you don't need to provision credentials to users or services connecting via UDS.
 
 ### Performance:
@@ -203,9 +203,9 @@ Visually, the CPU color coding correlates to where UDS (green), InProc (yellow-o
 
 #### Disclaimer
 
-Don't take these benchmarks too serious. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
+Don't take these benchmarks too seriously. Benchmarking is hard and this is not my area of expertise. Different hardware may flip results, the tested scenario is not representative for real world usage of NATS. That being said, I'm pretty confident that the results are not completely meaningless.
 
-If your use case involves local clients connecting to NATS with a high frequence or volume of messages, I would love to hear how UDS performs in comparison to local TCP. 
+If your use case involves local clients connecting to NATS with a high frequency or volume of messages, I would love to hear how UDS performs in comparison to local TCP. 
 
 ## Design Notes
 

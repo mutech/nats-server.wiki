@@ -2,6 +2,7 @@ This is a temporary fork of the [nats-server](https://github.com/nats-io/nats-se
 
 I am planning to use NATS as basis for a couple of side-projects I am working on as communication platform. NATS seems to be the by far best fit, but it lacks a couple of features I need, most importantly:
 - [[UNIX domain sockets]] *mostly implemented*
+- [[NKey file references]] *implemented*
 - [[Peer authorization]] *planned*
 
 I don't want to wait for upstream to implement these features. I opened a discussion about these features in:
